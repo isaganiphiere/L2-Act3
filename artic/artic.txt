@@ -1,0 +1,88 @@
+<?php
+$articles = [
+    ['id' => 1, 'title' => 'Article of Poisonous Plants', 'author_id' => 101, 'image' => 'images/hydrangea.jpg'],
+    ['id' => 2, 'title' => 'Entomology of Hawk Moths', 'author_id' => 102, 'image' => 'images/hawkmoth.jpg'],
+];
+
+$users = [
+    101 => 'Sheryl',
+    102 => 'Rufus',
+];
+
+$notifications = [];
+$edit_requests = [];
+$shared_articles = [];
+
+echo "=====SCHOOL NEWSPAPER SYSTEM =====\n\n";
+
+echo "===== WRITER (Sheryl) POSTS A NEW ARTICLE =====\n";
+$newArticle = [
+    'id' => 3,
+    'title' => 'About Corvids',
+    'author_id' => 101,
+    'image' => 'uploads/Owl Pair.jpg',
+];
+$articles[] = $newArticle;
+echo "New article posted: '{$newArticle['title']}' with image: {$newArticle['image']}\n\n";
+
+echo "===== ADMIN DELETES ARTICLE ID 2 =====\n";
+$deletedId = 2;
+foreach ($articles as $key => $article) {
+    if ($article['id'] == $deletedId) {
+        $authorId = $article['author_id'];
+        $title = $article['title'];
+        unset($articles[$key]);
+
+       
+        $notifications[] = [
+            'user_id' => $authorId,
+            'message' => "Your article '{$title}' was deleted by the admin."
+        ];
+
+        echo "Article deleted: '{$title}'\n";
+    }
+}
+echo "\n";
+
+echo "===== WRITER (Rufus) REQUESTS EDIT ON ARTICLE 1 =====\n";
+$edit_requests[] = [
+    'article_id' => 1,
+    'requester_id' => 102, 
+    'description' => 'Fix a typo in paragraph 2',
+    'status' => 'pending'
+];
+echo "Edit request sent for Article ID 1: Fix a typo in paragraph 2\n\n";
+
+echo "===== AUTHOR (Sheryl) ACCEPTS THE EDIT REQUEST =====\n";
+foreach ($edit_requests as &$req) {
+    if ($req['article_id'] == 1 && $req['requester_id'] == 102) {
+        $req['status'] = 'accepted';
+        // Share article with Bob
+        $shared_articles[] = [
+            'article_id' => 1,
+            'shared_with_user_id' => 102
+        ];
+        echo "Edit request accepted. Article shared with Rufus.\n";
+    }
+}
+echo "\n";
+
+echo "===== SHARED ARTICLES FOR Rufus (User ID 102) =====\n";
+foreach ($shared_articles as $shared) {
+    if ($shared['shared_with_user_id'] == 102) {
+        foreach ($articles as $article) {
+            if ($article['id'] == $shared['article_id']) {
+                echo "Shared Article: {$article['title']} with image: {$article['image']}\n";
+            }
+        }
+    }
+}
+echo "\n";
+
+echo "===== NOTIFICATIONS FOR Sheryl =====\n";
+foreach ($notifications as $note) {
+    if ($note['user_id'] == 101) {
+        echo "Notification: {$note['message']}\n";
+    }
+}
+?>

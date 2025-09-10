@@ -1,0 +1,96 @@
+CREATE TABLE dbo.users (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE dbo.articles (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    title VARCHAR(255) NOT NULL,
+    author_id INT NULL,
+    image VARCHAR(255),
+    FOREIGN KEY (author_id) REFERENCES dbo.users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE dbo.notifications (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    user_id INT NOT NULL,
+    message TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES dbo.users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.edit_requests (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    article_id INT NOT NULL,
+    requester_id INT NOT NULL,
+    description TEXT NOT NULL,
+    status VARCHAR(20) CHECK (status IN ('pending', 'accepted', 'rejected')) DEFAULT 'pending',
+    FOREIGN KEY (article_id) REFERENCES dbo.articles(id) ON DELETE NO ACTION,
+    FOREIGN KEY (requester_id) REFERENCES dbo.users(id) ON DELETE NO ACTION
+);
+
+CREATE TABLE dbo.shared_articles (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    article_id INT NOT NULL,
+    shared_with_user_id INT NOT NULL,
+    FOREIGN KEY (article_id) REFERENCES dbo.articles(id) ON DELETE NO ACTION,
+    FOREIGN KEY (shared_with_user_id) REFERENCES dbo.users(id) ON DELETE NO ACTION
+);
+
+BEGIN TRY
+    INSERT INTO dbo.users (name) VALUES 
+    ('Sheryl'),
+    ('Rufus');  
+
+    PRINT 'Users inserted successfully';
+    SELECT * FROM dbo.users;
+END TRY
+BEGIN CATCH
+    PRINT 'Error occurred while inserting users: ' + ERROR_MESSAGE();
+END CATCH
+
+BEGIN TRY
+    INSERT INTO dbo.articles (title, author_id, image) VALUES
+    ('Article of Poisonous Plants', 1, 'images/hydrangea.jpg'),
+    ('Entomology of Hawk Moths', 2, 'images/hawkmoth.jpg');
+
+    PRINT 'Articles inserted successfully';
+    SELECT * FROM dbo.articles;
+END TRY
+BEGIN CATCH
+    PRINT 'Error occurred while inserting articles: ' + ERROR_MESSAGE();
+END CATCH
+
+BEGIN TRY
+    
+    INSERT INTO dbo.notifications (user_id, message) VALUES
+    (1, "Your article 'Entomology of Hawk Moths' was deleted by the admin.");
+    PRINT 'Notifications inserted successfully';
+    
+    SELECT * FROM dbo.notifications;
+END TRY
+BEGIN CATCH
+    PRINT 'Error occurred while inserting notifications: ' + ERROR_MESSAGE();
+END CATCH
+
+BEGIN TRY
+    
+    INSERT INTO dbo.edit_requests (article_id, requester_id, description, status) VALUES
+    (1, 2, 'Fix a typo in paragraph 2', 'pending');
+    PRINT 'Edit requests inserted successfully';
+    SELECT * FROM dbo.edit_requests;
+END TRY
+BEGIN CATCH
+    PRINT 'Error occurred while inserting edit requests: ' + ERROR_MESSAGE();
+END CATCH
+
+BEGIN TRY
+   
+    INSERT INTO dbo.shared_articles (article_id, shared_with_user_id) VALUES
+    (1, 2);
+    PRINT 'Shared articles inserted successfully';
+    
+    SELECT * FROM dbo.shared_articles;
+END TRY
+BEGIN CATCH
+    PRINT 'Error occurred while inserting shared articles: ' + ERROR_MESSAGE();
+END CATCH
